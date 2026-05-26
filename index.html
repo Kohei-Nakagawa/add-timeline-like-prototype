@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイムライン いいねUI 改善案プロトタイプ</title>
+  <style>
+    :root {
+      --mp-black:#181818; --mp-dark:#282828; --mp-dg:#393939;
+      --mp-gray:#555;     --mp-lg:#888;      --mp-smoke:#C8C8C8;
+      --mp-white:#fff;    --mp-blue:#5C80FF; --mp-red:#FF596D;
+      --mp-wh8:rgba(255,255,255,0.08);
+      --mp-wh16:rgba(255,255,255,0.16);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      background:#0d0d0d;
+      font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;
+      display:flex; flex-direction:column; align-items:center;
+      min-height:100vh; padding:28px 16px 48px; gap:20px;
+    }
+
+    /* ── デバッグパネル ── */
+    .debug-panel{
+      background:#1a1a1a; border:1px solid #2a2a2a;
+      border-radius:16px; padding:16px;
+      width:375px; display:flex; flex-direction:column; gap:12px;
+    }
+    .panel-title{
+      font-size:11px; font-weight:600; color:var(--mp-lg);
+      letter-spacing:0.08em; text-transform:uppercase;
+      padding-bottom:10px; border-bottom:0.5px solid #2a2a2a;
+    }
+    .variant-row{ display:flex; gap:6px; }
+    .v-btn{
+      flex:1; padding:8px 4px;
+      border:1px solid #333; background:#222;
+      color:var(--mp-lg); font-size:11px; font-weight:600;
+      border-radius:10px; cursor:pointer;
+      transition:all 0.15s; text-align:center; line-height:1.4;
+    }
+    .v-btn:hover{ border-color:#444; color:var(--mp-smoke); }
+    .v-btn.active{ border-color:var(--mp-blue); background:rgba(92,128,255,0.12); color:var(--mp-blue); }
+    .variant-desc{
+      font-size:11px; color:var(--mp-lg);
+      background:#222; border-radius:8px;
+      padding:8px 12px; line-height:1.7; min-height:52px;
+    }
+    .variant-desc b{ color:var(--mp-smoke); font-weight:600; }
+
+    /* ── フォン ── */
+    .phone{
+      width:375px; height:812px;
+      background:var(--mp-black); border-radius:40px;
+      border:2px solid #2a2a2a; overflow:hidden;
+      position:relative; flex-shrink:0;
+    }
+    .screen{ width:100%; height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+
+    .hdr{ background:var(--mp-dark); height:56px; display:flex; align-items:center; padding:0 20px; border-bottom:0.5px solid var(--mp-dg); flex-shrink:0; }
+    .hdr-t{ color:var(--mp-white); font-size:16px; font-weight:700; }
+
+    .tab-bar{ display:flex; border-bottom:0.5px solid var(--mp-dg); flex-shrink:0; }
+    .tl-t{ flex:1; text-align:center; padding:12px 0; font-size:13px; color:var(--mp-lg); border-bottom:2px solid transparent; }
+    .tl-t.sel{ color:var(--mp-blue); border-bottom-color:var(--mp-blue); }
+
+    .feed{ flex:1; overflow-y:auto; padding:16px 16px 0; }
+    .post{ padding-bottom:16px; }
+    .psep{ border:none; border-top:0.5px solid var(--mp-wh16); margin:0 0 16px; }
+
+    .ptop{ display:flex; align-items:flex-start; gap:12px; margin-bottom:10px; }
+    .av{ border-radius:50%; flex-shrink:0; width:44px; height:44px; }
+    .av-pink{ background:linear-gradient(135deg,#FF73F1,#A864FF); }
+    .av-blue{ background:linear-gradient(135deg,#5C80FF,#00EDC2); }
+    .av-red { background:linear-gradient(135deg,#FF596D,#FFE973); }
+    .pname{ font-size:14px; font-weight:700; color:var(--mp-white); margin-bottom:4px; }
+    .pbadge{ display:flex; gap:4px; }
+    .bd{ width:20px; height:20px; border-radius:50%; }
+    .b1{ background:linear-gradient(135deg,#FFE973,#84FF70); }
+    .b2{ background:linear-gradient(135deg,#5C80FF,#FF73F1); }
+    .b3{ background:linear-gradient(135deg,#FF596D,#A864FF); }
+    .pdate{ font-size:11px; color:var(--mp-lg); margin-bottom:8px; }
+    .ptxt { font-size:13px; color:var(--mp-smoke); line-height:1.7; margin-bottom:12px; }
+
+    /* SVG icons */
+    .ico{ display:inline-flex; align-items:center; justify-content:center; }
+    .ico svg{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
+    .ico-sm svg{ width:15px; height:15px; }
+
+    /* ── A0: 現状 ── */
+    .a0-wrap{ display:flex; justify-content:flex-end; gap:20px; align-items:flex-start; padding-right:4px; }
+    .ab{ display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; }
+    .ab-count{ font-size:13px; }
+
+    /* ── A1: ピル統一型（コメント・いいねともにピル）── */
+    /* いいね：アイコン（いいねON/OFF） ｜ ピル（一覧）
+       コメント：アイコン ｜ ピル（コメント数）で同一構造 */
+    .a1-wrap{ display:flex; justify-content:flex-end; gap:10px; align-items:center; padding-right:4px; }
+    .a1-group{ display:flex; align-items:center; gap:8px; }
+    .a1-icon-btn{ cursor:pointer; display:flex; align-items:center; padding:4px; transition:color 0.15s; }
+    .a1-icon-btn.liked{ color:var(--mp-red) !important; }
+    .vd{ width:1px; height:20px; background:var(--mp-wh16); }
+    .pill{
+      display:inline-flex; align-items:center; gap:5px;
+      background:var(--mp-wh8); border:0.5px solid var(--mp-wh16);
+      border-radius:99px; padding:5px 12px 5px 9px;
+      cursor:pointer; transition:background 0.15s; color:var(--mp-smoke);
+    }
+    .pill.no-action{ cursor:default; }
+    .pill:not(.no-action):active{ background:var(--mp-wh16); }
+    .pill-count{ font-size:13px; }
+
+    /* ── A2: カウント行分離型（改善版）── */
+    /* 数字行：ハートアイコン＋数字 → タップで一覧
+       ボタン行：「いいね」テキストボタン → タップでいいねON/OFF */
+    .a2-wrap{ display:flex; flex-direction:column; gap:0; width:100%; }
+    .a2-count-row{ display:flex; gap:16px; padding-bottom:8px; }
+    .a2-count-item{
+      display:flex; align-items:center; gap:5px;
+      font-size:12px; color:var(--mp-lg);
+      cursor:pointer;
+    }
+    .a2-count-item.clickable:hover{ color:var(--mp-smoke); }
+    .a2-count-item .ico svg{ width:16px; height:16px; }
+    .a2-count-num{ font-size:12px; }
+    .a2-divider{ border:none; border-top:0.5px solid var(--mp-wh16); margin-bottom:4px; }
+    .a2-btn-row{ display:flex; border-top:0.5px solid var(--mp-wh16); }
+    .a2-btn{
+      flex:1; display:flex; align-items:center; justify-content:center;
+      gap:8px; cursor:pointer; padding:10px 0; color:var(--mp-lg);
+      transition:color 0.15s;
+    }
+    .a2-btn:not(:last-child){ border-right:0.5px solid var(--mp-wh16); }
+    .a2-btn span{ font-size:13px; }
+    .a2-btn.liked{ color:var(--mp-red); }
+
+    /* ── BottomNav ── */
+    .bnav{ background:var(--mp-dark); height:72px; display:flex; align-items:center; justify-content:space-around; border-top:0.5px solid var(--mp-dg); flex-shrink:0; }
+    .ni{ display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; color:var(--mp-lg); }
+    .ni.act{ color:var(--mp-blue); }
+    .ni-label{ font-size:10px; }
+
+    /* ── BottomSheet ── */
+    .sheet-overlay{ position:absolute; inset:0; background:rgba(0,0,0,0); z-index:50; pointer-events:none; transition:background 0.3s ease; }
+    .sheet-overlay.open{ background:rgba(0,0,0,0.55); pointer-events:auto; }
+    .bottom-sheet{
+      position:absolute; bottom:0; left:0; right:0;
+      background:var(--mp-dark); border-radius:20px 20px 0 0;
+      border-top:2px solid var(--mp-gray);
+      padding:14px 20px 32px;
+      transform:translateY(100%);
+      transition:transform 0.35s cubic-bezier(0.32,0.72,0,1);
+      z-index:51; max-height:75%; overflow-y:auto;
+    }
+    .bottom-sheet.open{ transform:translateY(0); }
+    .sh-handle{ width:40px; height:4px; background:var(--mp-gray); border-radius:2px; margin:0 auto 16px; }
+    .sh-preview{ background:var(--mp-wh8); border-radius:10px; padding:12px 14px; margin-bottom:14px; display:flex; gap:12px; align-items:flex-start; }
+    .sh-av{ border-radius:50%; flex-shrink:0; width:36px; height:36px; }
+    .sh-name{ font-size:13px; font-weight:700; color:var(--mp-white); margin-bottom:4px; }
+    .sh-txt{ font-size:12px; color:var(--mp-smoke); line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .sh-title{ font-size:15px; font-weight:700; color:var(--mp-white); margin-bottom:12px; }
+    .sh-sep{ border:none; border-top:0.5px solid var(--mp-dg); margin-bottom:16px; }
+    .ugrid{ display:flex; gap:14px; flex-wrap:wrap; }
+    .uit{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .uav{ border-radius:50%; width:52px; height:52px; }
+    .ua1{background:linear-gradient(135deg,#7a5af8,#a78ef5);}
+    .ua2{background:linear-gradient(135deg,#e05e5e,#f59595);}
+    .ua3{background:linear-gradient(135deg,#3b9e7a,#84FF70);}
+    .ua4{background:linear-gradient(135deg,#d4883a,#FFE973);}
+    .ua5{background:linear-gradient(135deg,#5882d4,#00EDC2);}
+    .ua6{background:linear-gradient(135deg,#FF73F1,#A864FF);}
+    .ua7{background:linear-gradient(135deg,#FF596D,#FF73F1);}
+    .uname{ font-size:11px; color:var(--mp-smoke); text-align:center; max-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .sh-close{ display:flex; flex-direction:column; align-items:center; gap:2px; padding-top:20px; cursor:pointer; color:var(--mp-white); width:fit-content; }
+    .sh-close-label{ font-size:11px; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+  <symbol id="ico-dots-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="ico-msg" viewBox="0 0 24 24"><path d="M3 20l1.3-3.9C2.5 14.6 2 12.8 2 11c0-4.4 4-8 9-8s9 3.6 9 8-4 8-9 8c-1.4 0-2.8-.3-4-.9L3 20z"/></symbol>
+  <symbol id="ico-thumb" viewBox="0 0 24 24"><path d="M7 11v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3M7 11l4-7a3 3 0 0 1 3 3v2h4.6a2 2 0 0 1 1.9 2.7L18 17.5A2 2 0 0 1 16 19H7"/></symbol>
+  <symbol id="ico-heart" viewBox="0 0 24 24"><path d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572"/></symbol>
+  <symbol id="ico-users" viewBox="0 0 24 24"><path d="M9 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M3 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></symbol>
+  <symbol id="ico-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="ico-home" viewBox="0 0 24 24"><path d="M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></symbol>
+  <symbol id="ico-list" viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1"/><rect x="3" y="13" width="6" height="6" rx="1"/><line x1="13" y1="7" x2="21" y2="7"/><line x1="13" y1="15" x2="21" y2="15"/><line x1="13" y1="19" x2="21" y2="19"/><line x1="13" y1="11" x2="21" y2="11"/></symbol>
+  <symbol id="ico-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="ico-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></symbol>
+</svg>
+
+<!-- デバッグパネル -->
+<div class="debug-panel">
+  <div class="panel-title">デバッグモード ／ 案を選択して確認</div>
+  <div class="variant-row">
+    <button class="v-btn active" onclick="setVariant(0)">現状</button>
+    <button class="v-btn" onclick="setVariant(1)">案A<br>ピル統一</button>
+    <button class="v-btn" onclick="setVariant(2)">案B<br>カウント行</button>
+  </div>
+  <div class="variant-desc" id="v-desc"></div>
+</div>
+
+<!-- スマホ -->
+<div class="phone">
+  <div class="screen">
+    <div class="hdr"><span class="hdr-t">タイムライン</span></div>
+    <div class="tab-bar">
+      <div class="tl-t sel">すべて</div>
+      <div class="tl-t">フレンド</div>
+    </div>
+    <div class="feed">
+
+      <!-- ===== 投稿1 ===== -->
+      <div class="post">
+        <div class="ptop">
+          <div class="av av-pink"></div>
+          <div style="flex:1">
+            <div class="pname">ルマンド</div>
+            <div class="pbadge"><div class="bd b1"></div><div class="bd b2"></div></div>
+          </div>
+          <span class="ico" style="color:var(--mp-lg);margin-left:auto"><svg><use href="#ico-dots-v"/></svg></span>
+        </div>
+        <div class="pdate">2026.05.21 15:20</div>
+        <div class="ptxt">お昼のオンラインライブに来ていただきありがとうございます。オリ曲にいいねをありがとうございます。</div>
+
+        <!-- A0: 現状 -->
+        <div class="a0-wrap" id="p1-a0">
+          <div class="ab" style="color:var(--mp-lg)">
+            <span class="ico"><svg><use href="#ico-msg"/></svg></span>
+            <span class="ab-count">3</span>
+          </div>
+          <div class="ab" style="color:var(--mp-white)">
+            <span class="ico" id="a0-ico-1" onclick="toggleLike(1)" style="cursor:pointer"><svg><use href="#ico-thumb"/></svg></span>
+            <span id="a0-cnt-1" onclick="openSheet()" style="font-size:13px;cursor:pointer">7</span>
+          </div>
+        </div>
+
+        <!-- A1: ピル統一型 コメントもいいねも同一構造 -->
+        <div class="a1-wrap" id="p1-a1" style="display:none">
+          <!-- コメントグループ -->
+          <div class="a1-group">
+            <div class="a1-icon-btn" style="color:var(--mp-lg);cursor:default">
+              <span class="ico"><svg><use href="#ico-msg"/></svg></span>
+            </div>
+            <div class="vd"></div>
+            <div class="pill no-action">
+              <span class="pill-count">3</span>
+            </div>
+          </div>
+          <!-- いいねグループ -->
+          <div class="a1-group">
+            <div class="a1-icon-btn" id="a1-btn-1" style="color:var(--mp-white)" onclick="toggleLike(1)">
+              <span class="ico"><svg><use href="#ico-thumb"/></svg></span>
+            </div>
+            <div class="vd"></div>
+            <div class="pill" onclick="openSheet()">
+              <span class="ico ico-sm"><svg><use href="#ico-users"/></svg></span>
+              <span class="pill-count" id="a1-cnt-1">7人 ›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- A2: カウント行分離型（改善版） -->
+        <!-- ハートアイコン＋数字 → 一覧開く / 「いいね」ボタン → いいねON/OFF -->
+        <div class="a2-wrap" id="p1-a2" style="display:none">
+          <div class="a2-count-row">
+            <div class="a2-count-item clickable" onclick="openSheet()">
+              <span class="ico"><svg><use href="#ico-heart"/></svg></span>
+              <span class="a2-count-num" id="a2-cnt-1">7</span>
+            </div>
+            <div class="a2-count-item" style="cursor:default">
+              <span class="ico"><svg><use href="#ico-msg"/></svg></span>
+              <span class="a2-count-num">3</span>
+            </div>
+          </div>
+          <div class="a2-btn-row">
+            <div class="a2-btn" id="a2-btn-1" onclick="toggleLike(1)">
+              <span class="ico"><svg><use href="#ico-thumb"/></svg></span>
+              <span>いいね</span>
+            </div>
+            <div class="a2-btn" style="cursor:default">
+              <span class="ico"><svg><use href="#ico-msg"/></svg></span>
+              <span>コメント</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="psep"></div>
+
+      <!-- ===== 投稿2 ===== -->
+      <div class="post">
+        <div class="ptop">
+          <div class="av av-blue"></div>
+          <div style="flex:1">
+            <div class="pname">星空ユイ</div>
+            <div class="pbadge"><div class="bd b2"></div><div class="bd b3"></div></div>
+          </div>
+          <span class="ico" style="color:var(--mp-lg);margin-left:auto"><svg><use href="#ico-dots-v"/></svg></span>
+        </div>
+        <div class="pdate">2026.05.21 14:05</div>
+        <div class="ptxt">新曲のレコーディング終わりました！聴いてみてください</div>
+
+        <div class="a0-wrap" id="p2-a0">
+          <div class="ab" style="color:var(--mp-lg)"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span class="ab-count">1</span></div>
+          <div class="ab" style="color:var(--mp-white)"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span style="font-size:13px">12</span></div>
+        </div>
+        <div class="a1-wrap" id="p2-a1" style="display:none">
+          <div class="a1-group">
+            <div class="a1-icon-btn" style="color:var(--mp-lg);cursor:default"><span class="ico"><svg><use href="#ico-msg"/></svg></span></div>
+            <div class="vd"></div>
+            <div class="pill no-action"><span class="pill-count">1</span></div>
+          </div>
+          <div class="a1-group">
+            <div class="a1-icon-btn" style="color:var(--mp-white);cursor:pointer"><span class="ico"><svg><use href="#ico-thumb"/></svg></span></div>
+            <div class="vd"></div>
+            <div class="pill"><span class="ico ico-sm"><svg><use href="#ico-users"/></svg></span><span class="pill-count">12人 ›</span></div>
+          </div>
+        </div>
+        <div class="a2-wrap" id="p2-a2" style="display:none">
+          <div class="a2-count-row">
+            <div class="a2-count-item clickable"><span class="ico"><svg><use href="#ico-heart"/></svg></span><span class="a2-count-num">12</span></div>
+            <div class="a2-count-item" style="cursor:default"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span class="a2-count-num">1</span></div>
+          </div>
+          <div class="a2-btn-row">
+            <div class="a2-btn"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span>いいね</span></div>
+            <div class="a2-btn" style="cursor:default"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span>コメント</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="psep"></div>
+
+      <!-- ===== 投稿3 ===== -->
+      <div class="post">
+        <div class="ptop">
+          <div class="av av-red"></div>
+          <div style="flex:1">
+            <div class="pname">カナエ</div>
+            <div class="pbadge"><div class="bd b1"></div></div>
+          </div>
+          <span class="ico" style="color:var(--mp-lg);margin-left:auto"><svg><use href="#ico-dots-v"/></svg></span>
+        </div>
+        <div class="pdate">2026.05.21 12:30</div>
+        <div class="ptxt">ライブお疲れ様でした！最高でした</div>
+
+        <div class="a0-wrap" id="p3-a0">
+          <div class="ab" style="color:var(--mp-lg)"><span class="ico"><svg><use href="#ico-msg"/></svg></span></div>
+          <div class="ab" style="color:var(--mp-white)"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span style="font-size:13px">4</span></div>
+        </div>
+        <div class="a1-wrap" id="p3-a1" style="display:none">
+          <div class="a1-group">
+            <div class="a1-icon-btn" style="color:var(--mp-lg);cursor:default"><span class="ico"><svg><use href="#ico-msg"/></svg></span></div>
+            <div class="vd"></div>
+            <div class="pill no-action"><span class="pill-count">—</span></div>
+          </div>
+          <div class="a1-group">
+            <div class="a1-icon-btn" style="color:var(--mp-white);cursor:pointer"><span class="ico"><svg><use href="#ico-thumb"/></svg></span></div>
+            <div class="vd"></div>
+            <div class="pill"><span class="ico ico-sm"><svg><use href="#ico-users"/></svg></span><span class="pill-count">4人 ›</span></div>
+          </div>
+        </div>
+        <div class="a2-wrap" id="p3-a2" style="display:none">
+          <div class="a2-count-row">
+            <div class="a2-count-item clickable"><span class="ico"><svg><use href="#ico-heart"/></svg></span><span class="a2-count-num">4</span></div>
+          </div>
+          <div class="a2-btn-row">
+            <div class="a2-btn"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span>いいね</span></div>
+            <div class="a2-btn" style="cursor:default"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span>コメント</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="bnav">
+      <div class="ni"><span class="ico"><svg><use href="#ico-home"/></svg></span><span class="ni-label">ホーム</span></div>
+      <div class="ni act"><span class="ico"><svg><use href="#ico-list"/></svg></span><span class="ni-label">TL</span></div>
+      <div class="ni"><span class="ico"><svg><use href="#ico-music"/></svg></span><span class="ni-label">音楽</span></div>
+      <div class="ni"><span class="ico"><svg><use href="#ico-user"/></svg></span><span class="ni-label">マイページ</span></div>
+    </div>
+
+    <div class="sheet-overlay" id="overlay" onclick="closeSheet()"></div>
+
+    <div class="bottom-sheet" id="sheet">
+      <div class="sh-handle"></div>
+      <div id="sh-preview-area" style="display:none">
+        <div class="sh-preview">
+          <div class="sh-av av-pink"></div>
+          <div>
+            <div class="sh-name">ルマンド</div>
+            <div class="sh-txt">お昼のオンラインライブに来ていただきありがとうございます。オリ曲にいいねをありがとうございます。</div>
+          </div>
+        </div>
+      </div>
+      <div class="sh-title">いいね（7）</div>
+      <div class="sh-sep"></div>
+      <div class="ugrid">
+        <div class="uit"><div class="uav ua1"></div><span class="uname">iti(イチ)</span></div>
+        <div class="uit"><div class="uav ua2"></div><span class="uname">但馬連</span></div>
+        <div class="uit"><div class="uav ua3"></div><span class="uname">釣狐</span></div>
+        <div class="uit"><div class="uav ua4"></div><span class="uname">まほ</span></div>
+        <div class="uit"><div class="uav ua5"></div><span class="uname">Michiruオ</span></div>
+        <div class="uit"><div class="uav ua6"></div><span class="uname">小桜サヤ</span></div>
+        <div class="uit"><div class="uav ua7"></div><span class="uname">HAT_one</span></div>
+      </div>
+      <div class="sh-close" onclick="closeSheet()">
+        <span class="ico"><svg><use href="#ico-x"/></svg></span>
+        <span class="sh-close-label">閉じる</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var currentVariant = 0;
+  var liked = false;
+
+  var descs = [
+    '<b>現状：</b>いいねアイコン直下に数字を縦並び配置。数字がタップできると分かりづらく、アイコンとの誤タップが起きやすい',
+    '<b>案A ― ピル統一型：</b>コメント・いいねともに「アイコン ｜ ピル」の同一構造に統一。いいねアイコン → いいねON/OFF、ピル「N人 ›」→ 一覧を開く。コメントピルはタップ不可',
+    '<b>案B ― カウント行分離型：</b>上段にハート＋数字（タップ → 一覧）、コメント数を表示。下段にアクションボタン行を配置。「いいね」ボタン → いいねON/OFF、ハートアイコン → 一覧を開く'
+  ];
+
+  function setVariant(v) {
+    currentVariant = v;
+    document.querySelectorAll('.v-btn').forEach(function(b,i){ b.className='v-btn'+(i===v?' active':''); });
+    document.getElementById('v-desc').innerHTML = descs[v];
+
+    [1,2,3].forEach(function(p){
+      [0,1,2].forEach(function(a){
+        var el = document.getElementById('p'+p+'-a'+a);
+        if(el) el.style.display = (a===v) ? 'flex' : 'none';
+        if(a===2 && a===v && el) el.style.display = 'flex';
+      });
+    });
+
+    // シートのプレビューは案Aのみ表示
+    document.getElementById('sh-preview-area').style.display = (v===1) ? 'block' : 'none';
+
+    closeSheet();
+    liked = false;
+    updateUI();
+  }
+
+  function updateUI() {
+    // A0
+    var i0 = document.getElementById('a0-ico-1');
+    var c0 = document.getElementById('a0-cnt-1');
+    if(i0) i0.style.color = liked ? '#FF596D' : '#fff';
+    if(c0) c0.textContent = liked ? '8' : '7';
+
+    // A1
+    var b1 = document.getElementById('a1-btn-1');
+    var c1 = document.getElementById('a1-cnt-1');
+    if(b1) b1.style.color = liked ? '#FF596D' : '#fff';
+    if(c1) c1.textContent = liked ? '8人 ›' : '7人 ›';
+
+    // A2
+    var b2 = document.getElementById('a2-btn-1');
+    var c2 = document.getElementById('a2-cnt-1');
+    if(b2) b2.className = 'a2-btn' + (liked ? ' liked' : '');
+    if(c2) c2.textContent = liked ? '8' : '7';
+  }
+
+  function toggleLike(n) {
+    if(n !== 1) return;
+    liked = !liked;
+    updateUI();
+  }
+
+  function openSheet()  { document.getElementById('sheet').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
+  function closeSheet() { document.getElementById('sheet').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+
+  setVariant(0);
+</script>
+</body>
+</html>
