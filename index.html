@@ -19,15 +19,10 @@
       display:flex; flex-direction:column; align-items:center;
       min-height:100vh; padding:28px 16px 48px; gap:20px;
     }
-
-    .debug-panel{
-      background:#1a1a1a; border:1px solid #2a2a2a;
-      border-radius:16px; padding:16px;
-      width:375px; display:flex; flex-direction:column; gap:12px;
-    }
+    .debug-panel{ background:#1a1a1a; border:1px solid #2a2a2a; border-radius:16px; padding:16px; width:375px; display:flex; flex-direction:column; gap:12px; }
     .panel-title{ font-size:11px; font-weight:600; color:var(--mp-lg); letter-spacing:0.08em; text-transform:uppercase; padding-bottom:10px; border-bottom:0.5px solid #2a2a2a; }
-    .variant-row{ display:flex; gap:6px; }
-    .v-btn{ flex:1; padding:8px 4px; border:1px solid #333; background:#222; color:var(--mp-lg); font-size:11px; font-weight:600; border-radius:10px; cursor:pointer; transition:all 0.15s; text-align:center; line-height:1.4; }
+    .variant-row{ display:flex; gap:6px; flex-wrap:wrap; }
+    .v-btn{ flex:1; min-width:0; padding:8px 4px; border:1px solid #333; background:#222; color:var(--mp-lg); font-size:11px; font-weight:600; border-radius:10px; cursor:pointer; transition:all 0.15s; text-align:center; line-height:1.4; }
     .v-btn:hover{ border-color:#444; color:var(--mp-smoke); }
     .v-btn.active{ border-color:var(--mp-blue); background:rgba(92,128,255,0.12); color:var(--mp-blue); }
     .variant-desc{ font-size:11px; color:var(--mp-lg); background:#222; border-radius:8px; padding:8px 12px; line-height:1.7; min-height:52px; }
@@ -35,13 +30,11 @@
 
     .phone{ width:375px; height:812px; background:var(--mp-black); border-radius:40px; border:2px solid #2a2a2a; overflow:hidden; position:relative; flex-shrink:0; }
     .screen{ width:100%; height:100%; display:flex; flex-direction:column; position:relative; overflow:hidden; }
-
     .hdr{ background:var(--mp-dark); height:56px; display:flex; align-items:center; padding:0 20px; border-bottom:0.5px solid var(--mp-dg); flex-shrink:0; }
     .hdr-t{ color:var(--mp-white); font-size:16px; font-weight:700; }
     .tab-bar{ display:flex; border-bottom:0.5px solid var(--mp-dg); flex-shrink:0; }
     .tl-t{ flex:1; text-align:center; padding:12px 0; font-size:13px; color:var(--mp-lg); border-bottom:2px solid transparent; }
     .tl-t.sel{ color:var(--mp-blue); border-bottom-color:var(--mp-blue); }
-
     .feed{ flex:1; overflow-y:auto; padding:16px 16px 0; }
     .post{ padding-bottom:16px; }
     .psep{ border:none; border-top:0.5px solid var(--mp-wh16); margin:0 0 16px; }
@@ -63,71 +56,49 @@
     .ico svg{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
     .ico-sm svg{ width:14px; height:14px; }
 
-    /* ── A0: 現状 ── */
-    .a0-wrap{ display:flex; justify-content:flex-end; gap:20px; align-items:flex-start; padding-right:4px; }
-    .ab{ display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; }
-    .ab-count{ font-size:13px; }
-
-    /* ── 案A：Instagramパターン ──
-       アイコン行：♡・💬 を同格1アクションで横並び
-       テキスト行：❤️ N人がいいね › でいいね一覧へ
-    */
-    .ia-action-row{
-      display:flex; justify-content:flex-end;
-      gap:20px; align-items:center;
-      padding-right:4px; margin-bottom:8px;
-    }
-    .ia-icon-btn{
-      display:flex; align-items:center; justify-content:center;
-      cursor:pointer; color:var(--mp-lg);
-      transition:color 0.15s; padding:2px;
-    }
+    /* Instagram型アクションエリア（全案共通） */
+    .ia-action-row{ display:flex; justify-content:flex-end; gap:20px; align-items:center; padding-right:4px; margin-bottom:8px; }
+    .ia-icon-btn{ display:flex; align-items:center; gap:5px; cursor:pointer; color:var(--mp-lg); transition:color 0.15s; padding:2px; }
     .ia-icon-btn.liked{ color:var(--mp-red); }
-
-    .ia-like-text-row{
-      display:flex; justify-content:flex-end;
-      padding-right:4px;
-    }
-    .ia-like-link{
-      display:inline-flex; align-items:center; gap:5px;
-      cursor:pointer; color:var(--mp-smoke);
-      font-size:12px; font-weight:500;
-      transition:color 0.15s;
-    }
+    .ia-icon-btn span.cnt{ font-size:13px; }
+    .ia-like-text-row{ display:flex; justify-content:flex-end; padding-right:4px; }
+    .ia-like-link{ display:inline-flex; align-items:center; gap:5px; cursor:pointer; color:var(--mp-smoke); font-size:12px; font-weight:500; transition:color 0.15s; }
     .ia-like-link:active{ color:var(--mp-white); }
     .ia-like-link .ico-sm svg{ stroke:var(--mp-red); fill:var(--mp-red); }
     .ia-chevron{ font-size:11px; color:var(--mp-lg); margin-left:2px; }
 
-    /* ── 案B：Facebook/LinkedInパターン ──
-       上段：❤️ N件のリアクション → 一覧
-       下段：[いいね] [コメント] アクションボタン行
-    */
-    .fb-count-row{
-      display:flex; align-items:center; gap:6px;
-      padding:0 4px 8px;
-      border-bottom:0.5px solid var(--mp-wh16);
-      cursor:pointer;
+    /* ── 案C：タイトルに投稿者名 ── */
+    /* シート内のタイトルが「ルマンドの投稿へのいいね」になるだけ */
+
+    /* ── 案D：インライン展開 ── */
+    .inline-likes{
+      overflow:hidden;
+      max-height:0;
+      transition:max-height 0.4s cubic-bezier(0.32,0.72,0,1), opacity 0.3s ease;
+      opacity:0;
     }
-    .fb-reaction-icons{ display:flex; gap:2px; }
-    .fb-reaction-icon{
-      width:18px; height:18px; border-radius:50%;
-      display:flex; align-items:center; justify-content:center;
-      font-size:11px; border:1px solid var(--mp-black);
+    .inline-likes.open{ max-height:320px; opacity:1; }
+    .inline-likes-inner{
+      background:var(--mp-wh8);
+      border-radius:12px;
+      border:0.5px solid var(--mp-wh16);
+      margin-top:10px;
+      padding:12px 14px 10px;
     }
-    .fb-count-text{ font-size:12px; color:var(--mp-lg); }
-    .fb-count-text:hover{ color:var(--mp-smoke); }
-    .fb-btn-row{
-      display:flex; margin-top:2px;
+    .inline-likes-header{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:12px;
     }
-    .fb-btn{
-      flex:1; display:flex; align-items:center; justify-content:center;
-      gap:8px; padding:10px 0; cursor:pointer;
-      color:var(--mp-lg); font-size:13px; font-weight:500;
-      transition:color 0.15s; border-radius:6px;
+    .inline-likes-title{ font-size:12px; font-weight:600; color:var(--mp-smoke); }
+    .inline-close-btn{
+      display:flex; align-items:center; gap:3px;
+      cursor:pointer; color:var(--mp-lg); font-size:11px;
     }
-    .fb-btn:hover{ color:var(--mp-smoke); background:var(--mp-wh8); }
-    .fb-btn.liked{ color:var(--mp-red); }
-    .fb-btn:not(:last-child){ border-right:0.5px solid var(--mp-wh16); }
+    .inline-ugrid{ display:flex; gap:10px; flex-wrap:wrap; }
+    .inline-uit{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .inline-uav{ border-radius:50%; width:42px; height:42px; }
+    .inline-uname{ font-size:10px; color:var(--mp-smoke); text-align:center; max-width:46px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
 
     /* BottomNav */
     .bnav{ background:var(--mp-dark); height:72px; display:flex; align-items:center; justify-content:space-around; border-top:0.5px solid var(--mp-dg); flex-shrink:0; }
@@ -135,21 +106,85 @@
     .ni.act{ color:var(--mp-blue); }
     .ni-label{ font-size:10px; }
 
-    /* オーバーレイ */
+    /* ハーフシート（案B） */
+    .half-sheet{
+      position:absolute; bottom:0; left:0; right:0;
+      background:var(--mp-dark);
+      border-radius:20px 20px 0 0;
+      border-top:2px solid var(--mp-gray);
+      height:max(30vh, 240px);
+      transform:translateY(100%);
+      transition:transform 0.35s cubic-bezier(0.32,0.72,0,1);
+      z-index:51;
+      display:flex; flex-direction:column;
+      overflow:hidden;
+    }
+    .half-sheet.open{ transform:translateY(0); }
+    .half-sheet-header{
+      flex-shrink:0;
+      padding:14px 20px 10px;
+      border-bottom:0.5px solid var(--mp-wh16);
+    }
+    .half-sheet-title{ font-size:15px; font-weight:700; color:var(--mp-white); }
+    .half-sheet-body{
+      flex:1; overflow-y:auto;
+      padding:12px 20px;
+    }
+    .half-sheet-footer{
+      flex-shrink:0;
+      padding:10px 20px 16px;
+      border-top:0.5px solid var(--mp-wh16);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .see-all-btn{
+      font-size:13px; font-weight:600;
+      color:var(--mp-blue); cursor:pointer;
+    }
+    .half-sh-close{
+      display:flex; align-items:center; gap:4px;
+      cursor:pointer; color:var(--mp-lg); font-size:12px;
+    }
+
+    /* フルシート（案B すべて見る） */
+    .full-sheet{
+      position:absolute; bottom:0; left:0; right:0;
+      background:var(--mp-dark);
+      border-radius:20px 20px 0 0;
+      border-top:2px solid var(--mp-gray);
+      transform:translateY(100%);
+      transition:transform 0.35s cubic-bezier(0.32,0.72,0,1);
+      z-index:52; max-height:90%; overflow-y:auto;
+    }
+    .full-sheet.open{ transform:translateY(0); }
+
+    /* BottomSheet */
     .sheet-overlay{ position:absolute; inset:0; background:rgba(0,0,0,0); z-index:50; pointer-events:none; transition:background 0.3s ease; }
     .sheet-overlay.open{ background:rgba(0,0,0,0.55); pointer-events:auto; }
-
-    /* BottomSheet 共通 */
     .bottom-sheet{ position:absolute; bottom:0; left:0; right:0; background:var(--mp-dark); border-radius:20px 20px 0 0; border-top:2px solid var(--mp-gray); transform:translateY(100%); transition:transform 0.35s cubic-bezier(0.32,0.72,0,1); z-index:51; max-height:80%; overflow-y:auto; }
     .bottom-sheet.open{ transform:translateY(0); }
     .sh-handle{ width:40px; height:4px; background:var(--mp-gray); border-radius:2px; margin:0 auto 16px; }
 
-    /* いいねシート */
-    .like-sheet-inner{ padding:14px 20px 32px; }
-    .sh-preview{ background:var(--mp-wh8); border-radius:10px; padding:12px 14px; margin-bottom:14px; display:flex; gap:12px; align-items:flex-start; }
-    .sh-av{ border-radius:50%; flex-shrink:0; width:36px; height:36px; }
-    .sh-name{ font-size:13px; font-weight:700; color:var(--mp-white); margin-bottom:4px; }
-    .sh-txt{ font-size:12px; color:var(--mp-smoke); line-height:1.55; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    /* 案A: stickyプレビューヘッダー */
+    .like-sheet-sticky-header{ position:sticky; top:0; z-index:10; background:var(--mp-dark); padding:14px 20px 0; }
+    .like-sheet-sticky-header .sh-handle{ margin-bottom:12px; }
+    .preview-card{
+      background:var(--mp-wh8);
+      border-radius:12px;
+      padding:12px 14px;
+      margin-bottom:14px;
+      display:flex; gap:10px; align-items:flex-start;
+      border:0.5px solid var(--mp-wh16);
+    }
+    .preview-card .pc-av{ border-radius:50%; flex-shrink:0; width:34px; height:34px; }
+    .preview-card .pc-meta{ display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+    .preview-card .pc-name{ font-size:12px; font-weight:700; color:var(--mp-white); }
+    .preview-card .pc-date{ font-size:10px; color:var(--mp-lg); }
+    .preview-card .pc-txt{
+      font-size:12px; color:var(--mp-smoke); line-height:1.6;
+      display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    }
+    .like-sheet-scroll-body{ padding:0 20px 32px; }
+
     .sh-title{ font-size:15px; font-weight:700; color:var(--mp-white); margin-bottom:12px; }
     .sh-sep{ border:none; border-top:0.5px solid var(--mp-dg); margin-bottom:16px; }
     .ugrid{ display:flex; gap:14px; flex-wrap:wrap; }
@@ -192,7 +227,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
   <symbol id="ico-dots-v" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></symbol>
   <symbol id="ico-msg" viewBox="0 0 24 24"><path d="M3 20l1.3-3.9C2.5 14.6 2 12.8 2 11c0-4.4 4-8 9-8s9 3.6 9 8-4 8-9 8c-1.4 0-2.8-.3-4-.9L3 20z"/></symbol>
-  <symbol id="ico-thumb" viewBox="0 0 24 24"><path d="M7 11v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3M7 11l4-7a3 3 0 0 1 3 3v2h4.6a2 2 0 0 1 1.9 2.7L18 17.5A2 2 0 0 1 16 19H7"/></symbol>
   <symbol id="ico-heart" viewBox="0 0 24 24"><path d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572"/></symbol>
   <symbol id="ico-heart-fill" viewBox="0 0 24 24"><path d="M19.5 12.572 12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572" fill="currentColor" stroke="currentColor"/></symbol>
   <symbol id="ico-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -204,17 +238,19 @@
 </svg>
 
 <div class="debug-panel">
-  <div class="panel-title">デバッグモード ／ 案を選択して確認</div>
+  <div class="panel-title">デバッグモード ／ いいね一覧のコンテキスト案</div>
   <div class="variant-row">
-    <button class="v-btn active" onclick="setVariant(0)">現状</button>
-    <button class="v-btn" onclick="setVariant(1)">案A<br>Instagram型</button>
-    <button class="v-btn" onclick="setVariant(2)">案B<br>Facebook型</button>
+    <button class="v-btn active" onclick="setVariant('A')">案A<br>Stickyプレビュー</button>
+    <button class="v-btn" onclick="setVariant('B')">案B<br>ハーフシート</button>
+    <button class="v-btn" onclick="setVariant('D')">案D<br>インライン展開</button>
   </div>
   <div class="variant-desc" id="v-desc"></div>
 </div>
 
 <div class="phone">
   <div class="screen">
+
+
     <div class="hdr"><span class="hdr-t">タイムライン</span></div>
     <div class="tab-bar">
       <div class="tl-t sel">すべて</div>
@@ -235,54 +271,42 @@
         <div class="pdate">2026.05.21 15:20</div>
         <div class="ptxt">お昼のオンラインライブに来ていただきありがとうございます。オリ曲にいいねをありがとうございます。</div>
 
-        <!-- A0: 現状 -->
-        <div class="a0-wrap" id="p1-a0">
-          <div class="ab" style="color:var(--mp-lg)" onclick="openComment()">
+        <!-- アクション行（全案共通：Instagram型） -->
+        <div class="ia-action-row">
+          <div class="ia-icon-btn" onclick="openComment()">
             <span class="ico"><svg><use href="#ico-msg"/></svg></span>
-            <span class="ab-count">3</span>
+            <span class="cnt">3</span>
           </div>
-          <div class="ab" style="color:var(--mp-white)">
-            <span class="ico" id="a0-ico-1" onclick="toggleLike(1)" style="cursor:pointer"><svg><use href="#ico-thumb"/></svg></span>
-            <span id="a0-cnt-1" onclick="openLike()" style="font-size:13px;cursor:pointer">7</span>
+          <div class="ia-icon-btn" id="like-btn-1" onclick="toggleLike(1)">
+            <span class="ico" id="like-ico-1"><svg><use href="#ico-heart"/></svg></span>
+          </div>
+        </div>
+        <div class="ia-like-text-row">
+          <div class="ia-like-link" onclick="openLike()">
+            <span class="ico ico-sm"><svg><use href="#ico-heart-fill"/></svg></span>
+            <span id="like-cnt-1">7人がいいね</span>
+            <span class="ia-chevron">›</span>
           </div>
         </div>
 
-        <!-- 案A: Instagramパターン -->
-        <div id="p1-a1" style="display:none">
-          <div class="ia-action-row">
-            <div class="ia-icon-btn" onclick="openComment()" style="gap:5px">
-              <span class="ico"><svg><use href="#ico-msg"/></svg></span>
-              <span style="font-size:13px;color:var(--mp-lg)">3</span>
+        <!-- 案D: インライン展開エリア -->
+        <div class="inline-likes" id="inline-likes-1">
+          <div class="inline-likes-inner">
+            <div class="inline-likes-header">
+              <span class="inline-likes-title">いいね（7）</span>
+              <div class="inline-close-btn" onclick="closeInline()">
+                <span class="ico ico-sm"><svg><use href="#ico-x"/></svg></span>
+                <span>閉じる</span>
+              </div>
             </div>
-            <div class="ia-icon-btn" id="ia-btn-1" onclick="toggleLike(1)" style="color:var(--mp-lg)">
-              <span class="ico" id="ia-ico-1"><svg><use href="#ico-heart"/></svg></span>
-            </div>
-          </div>
-          <div class="ia-like-text-row">
-            <div class="ia-like-link" onclick="openLike()">
-              <span class="ico ico-sm"><svg><use href="#ico-heart-fill"/></svg></span>
-              <span id="ia-cnt-1">7人がいいね</span>
-              <span class="ia-chevron">›</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 案B: Facebook/LinkedInパターン -->
-        <div id="p1-a2" style="display:none">
-          <div class="fb-count-row" onclick="openLike()">
-            <div class="fb-reaction-icons">
-              <div class="fb-reaction-icon" style="background:#FF596D">❤</div>
-            </div>
-            <span class="fb-count-text" id="fb-cnt-1">7件のいいね</span>
-          </div>
-          <div class="fb-btn-row">
-            <div class="fb-btn" id="fb-btn-1" onclick="toggleLike(1)">
-              <span class="ico"><svg><use href="#ico-thumb"/></svg></span>
-              <span>いいね</span>
-            </div>
-            <div class="fb-btn" onclick="openComment()">
-              <span class="ico"><svg><use href="#ico-msg"/></svg></span>
-              <span>コメント 3</span>
+            <div class="inline-ugrid">
+              <div class="inline-uit"><div class="inline-uav ua1"></div><span class="inline-uname">iti(イチ)</span></div>
+              <div class="inline-uit"><div class="inline-uav ua2"></div><span class="inline-uname">但馬連</span></div>
+              <div class="inline-uit"><div class="inline-uav ua3"></div><span class="inline-uname">釣狐</span></div>
+              <div class="inline-uit"><div class="inline-uav ua4"></div><span class="inline-uname">まほ</span></div>
+              <div class="inline-uit"><div class="inline-uav ua5"></div><span class="inline-uname">Michiruオ</span></div>
+              <div class="inline-uit"><div class="inline-uav ua6"></div><span class="inline-uname">小桜サヤ</span></div>
+              <div class="inline-uit"><div class="inline-uav ua7"></div><span class="inline-uname">HAT_one</span></div>
             </div>
           </div>
         </div>
@@ -302,32 +326,15 @@
         </div>
         <div class="pdate">2026.05.21 14:05</div>
         <div class="ptxt">新曲のレコーディング終わりました！聴いてみてください</div>
-
-        <div class="a0-wrap" id="p2-a0">
-          <div class="ab" style="color:var(--mp-lg)"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span class="ab-count">1</span></div>
-          <div class="ab" style="color:var(--mp-white)"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span style="font-size:13px">12</span></div>
+        <div class="ia-action-row">
+          <div class="ia-icon-btn" onclick="openComment()"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span class="cnt">1</span></div>
+          <div class="ia-icon-btn"><span class="ico"><svg><use href="#ico-heart"/></svg></span></div>
         </div>
-        <div id="p2-a1" style="display:none">
-          <div class="ia-action-row">
-            <div class="ia-icon-btn" onclick="openComment()" style="gap:5px"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span style="font-size:13px;color:var(--mp-lg)">1</span></div>
-            <div class="ia-icon-btn" style="color:var(--mp-lg)"><span class="ico"><svg><use href="#ico-heart"/></svg></span></div>
-          </div>
-          <div class="ia-like-text-row">
-            <div class="ia-like-link">
-              <span class="ico ico-sm"><svg><use href="#ico-heart-fill"/></svg></span>
-              <span>12人がいいね</span>
-              <span class="ia-chevron">›</span>
-            </div>
-          </div>
-        </div>
-        <div id="p2-a2" style="display:none">
-          <div class="fb-count-row">
-            <div class="fb-reaction-icons"><div class="fb-reaction-icon" style="background:#FF596D">❤</div></div>
-            <span class="fb-count-text">12件のいいね</span>
-          </div>
-          <div class="fb-btn-row">
-            <div class="fb-btn"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span>いいね</span></div>
-            <div class="fb-btn" onclick="openComment()"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span>コメント 1</span></div>
+        <div class="ia-like-text-row">
+          <div class="ia-like-link">
+            <span class="ico ico-sm"><svg><use href="#ico-heart-fill"/></svg></span>
+            <span>12人がいいね</span>
+            <span class="ia-chevron">›</span>
           </div>
         </div>
       </div>
@@ -346,32 +353,15 @@
         </div>
         <div class="pdate">2026.05.21 12:30</div>
         <div class="ptxt">ライブお疲れ様でした！最高でした</div>
-
-        <div class="a0-wrap" id="p3-a0">
-          <div class="ab" style="color:var(--mp-lg)"><span class="ico"><svg><use href="#ico-msg"/></svg></span></div>
-          <div class="ab" style="color:var(--mp-white)"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span style="font-size:13px">4</span></div>
+        <div class="ia-action-row">
+          <div class="ia-icon-btn"><span class="ico"><svg><use href="#ico-msg"/></svg></span></div>
+          <div class="ia-icon-btn"><span class="ico"><svg><use href="#ico-heart"/></svg></span></div>
         </div>
-        <div id="p3-a1" style="display:none">
-          <div class="ia-action-row">
-            <div class="ia-icon-btn" style="gap:5px"><span class="ico"><svg><use href="#ico-msg"/></svg></span></div>
-            <div class="ia-icon-btn" style="color:var(--mp-lg)"><span class="ico"><svg><use href="#ico-heart"/></svg></span></div>
-          </div>
-          <div class="ia-like-text-row">
-            <div class="ia-like-link">
-              <span class="ico ico-sm"><svg><use href="#ico-heart-fill"/></svg></span>
-              <span>4人がいいね</span>
-              <span class="ia-chevron">›</span>
-            </div>
-          </div>
-        </div>
-        <div id="p3-a2" style="display:none">
-          <div class="fb-count-row">
-            <div class="fb-reaction-icons"><div class="fb-reaction-icon" style="background:#FF596D">❤</div></div>
-            <span class="fb-count-text">4件のいいね</span>
-          </div>
-          <div class="fb-btn-row">
-            <div class="fb-btn"><span class="ico"><svg><use href="#ico-thumb"/></svg></span><span>いいね</span></div>
-            <div class="fb-btn"><span class="ico"><svg><use href="#ico-msg"/></svg></span><span>コメント</span></div>
+        <div class="ia-like-text-row">
+          <div class="ia-like-link">
+            <span class="ico ico-sm"><svg><use href="#ico-heart-fill"/></svg></span>
+            <span>4人がいいね</span>
+            <span class="ia-chevron">›</span>
           </div>
         </div>
       </div>
@@ -385,19 +375,50 @@
       <div class="ni"><span class="ico"><svg><use href="#ico-user"/></svg></span><span class="ni-label">マイページ</span></div>
     </div>
 
-    <div class="sheet-overlay" id="overlay" onclick="closeAll()"></div>
+    <div class="sheet-overlay" id="overlay" onclick="closeSheet()"></div>
 
-    <!-- いいねシート -->
-    <div class="bottom-sheet" id="like-sheet">
-      <div class="like-sheet-inner">
-        <div class="sh-handle"></div>
-        <div class="sh-preview">
-          <div class="sh-av av-pink"></div>
-          <div>
-            <div class="sh-name">ルマンド</div>
-            <div class="sh-txt">お昼のオンラインライブに来ていただきありがとうございます。オリ曲にいいねをありがとうございます。</div>
+    <!-- 案B: ハーフシート -->
+    <div class="half-sheet" id="half-sheet">
+      <div class="half-sheet-header">
+        <div class="sh-handle" style="margin-bottom:10px"></div>
+        <div class="half-sheet-title">いいね（7）</div>
+      </div>
+      <div class="half-sheet-body">
+        <div class="ugrid">
+          <div class="uit"><div class="uav ua1"></div><span class="uname">iti(イチ)</span></div>
+          <div class="uit"><div class="uav ua2"></div><span class="uname">但馬連</span></div>
+          <div class="uit"><div class="uav ua3"></div><span class="uname">釣狐</span></div>
+          <div class="uit"><div class="uav ua4"></div><span class="uname">まほ</span></div>
+          <div class="uit"><div class="uav ua5"></div><span class="uname">Michiruオ</span></div>
+          <div class="uit"><div class="uav ua6"></div><span class="uname">小桜サヤ</span></div>
+          <div class="uit"><div class="uav ua7"></div><span class="uname">HAT_one</span></div>
+        </div>
+      </div>
+      <div class="half-sheet-footer">
+        <div class="half-sh-close" onclick="closeSheet()">
+          <span class="ico ico-sm"><svg><use href="#ico-x"/></svg></span>
+          <span>閉じる</span>
+        </div>
+        <div class="see-all-btn" onclick="openFullSheet()">すべて見る →</div>
+      </div>
+    </div>
+
+    <!-- 案B: フルシート（すべて見る） -->
+    <div class="full-sheet" id="full-sheet">
+      <div class="like-sheet-sticky-header" style="background:var(--mp-dark)">
+        <div class="sh-handle" style="margin-bottom:12px"></div>
+        <div class="preview-card">
+          <div class="pc-av av-pink"></div>
+          <div style="flex:1;min-width:0">
+            <div class="pc-meta">
+              <span class="pc-name">ルマンド</span>
+              <span class="pc-date">2026.05.21 15:20</span>
+            </div>
+            <div class="pc-txt">お昼のオンラインライブに来ていただきありがとうございます。オリ曲にいいねをありがとうございます。</div>
           </div>
         </div>
+      </div>
+      <div class="like-sheet-scroll-body">
         <div class="sh-title">いいね（7）</div>
         <div class="sh-sep"></div>
         <div class="ugrid">
@@ -408,8 +429,52 @@
           <div class="uit"><div class="uav ua5"></div><span class="uname">Michiruオ</span></div>
           <div class="uit"><div class="uav ua6"></div><span class="uname">小桜サヤ</span></div>
           <div class="uit"><div class="uav ua7"></div><span class="uname">HAT_one</span></div>
+          <div class="uit"><div class="uav ua1"></div><span class="uname">ルナ</span></div>
+          <div class="uit"><div class="uav ua3"></div><span class="uname">みおり</span></div>
+          <div class="uit"><div class="uav ua5"></div><span class="uname">そら</span></div>
+          <div class="uit"><div class="uav ua2"></div><span class="uname">はるか</span></div>
+          <div class="uit"><div class="uav ua6"></div><span class="uname">あいな</span></div>
         </div>
-        <div class="sh-close" onclick="closeAll()">
+        <div class="sh-close" onclick="closeFullSheet()">
+          <span class="ico"><svg><use href="#ico-x"/></svg></span>
+          <span class="sh-close-label">閉じる</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- いいねシート（案A / C共用） -->
+    <div class="bottom-sheet" id="like-sheet">
+      <!-- 案A: stickyプレビューヘッダー -->
+      <div class="like-sheet-sticky-header" id="header-a" style="display:none">
+        <div class="sh-handle"></div>
+        <div class="preview-card">
+          <div class="pc-av av-pink"></div>
+          <div style="flex:1;min-width:0">
+            <div class="pc-meta">
+              <span class="pc-name">ルマンド</span>
+              <span class="pc-date">2026.05.21 15:20</span>
+            </div>
+            <div class="pc-txt">お昼のオンラインライブに来ていただきありがとうございます。オリ曲にいいねをありがとうございます。長文の場合はここで2行に切り捨てられます。</div>
+          </div>
+        </div>
+      </div>
+      <!-- 案C / デフォルトヘッダー -->
+      <div id="header-c" style="padding:14px 20px 0">
+        <div class="sh-handle"></div>
+      </div>
+      <div class="like-sheet-scroll-body">
+        <div class="sh-title" id="sheet-title">いいね（7）</div>
+        <div class="sh-sep"></div>
+        <div class="ugrid">
+          <div class="uit"><div class="uav ua1"></div><span class="uname">iti(イチ)</span></div>
+          <div class="uit"><div class="uav ua2"></div><span class="uname">但馬連</span></div>
+          <div class="uit"><div class="uav ua3"></div><span class="uname">釣狐</span></div>
+          <div class="uit"><div class="uav ua4"></div><span class="uname">まほ</span></div>
+          <div class="uit"><div class="uav ua5"></div><span class="uname">Michiruオ</span></div>
+          <div class="uit"><div class="uav ua6"></div><span class="uname">小桜サヤ</span></div>
+          <div class="uit"><div class="uav ua7"></div><span class="uname">HAT_one</span></div>
+        </div>
+        <div class="sh-close" onclick="closeSheet()">
           <span class="ico"><svg><use href="#ico-x"/></svg></span>
           <span class="sh-close-label">閉じる</span>
         </div>
@@ -422,36 +487,12 @@
         <div class="sh-handle"></div>
         <div class="cs-header"><div class="cs-title">コメント</div></div>
         <div class="cs-list">
-          <div class="comment-item">
-            <div class="c-av ua3"></div>
-            <div class="c-body">
-              <div class="c-name">釣狐</div>
-              <div class="c-text">ライブ最高でした！オリ曲も素敵でしたね</div>
-              <div class="c-meta"><span class="c-date">15分前</span><span class="c-reply">返信する</span></div>
-            </div>
-          </div>
-          <div class="comment-item">
-            <div class="c-av ua4"></div>
-            <div class="c-body">
-              <div class="c-name">まほ</div>
-              <div class="c-text">来れてよかったです！また来ます</div>
-              <div class="c-meta"><span class="c-date">22分前</span><span class="c-reply">返信する</span></div>
-            </div>
-          </div>
-          <div class="comment-item">
-            <div class="c-av ua1"></div>
-            <div class="c-body">
-              <div class="c-name">iti(イチ)</div>
-              <div class="c-text">オリ曲の世界観すごく好きです！</div>
-              <div class="c-meta"><span class="c-date">38分前</span><span class="c-reply">返信する</span></div>
-            </div>
-          </div>
+          <div class="comment-item"><div class="c-av ua3"></div><div class="c-body"><div class="c-name">釣狐</div><div class="c-text">ライブ最高でした！オリ曲も素敵でしたね</div><div class="c-meta"><span class="c-date">15分前</span><span class="c-reply">返信する</span></div></div></div>
+          <div class="comment-item"><div class="c-av ua4"></div><div class="c-body"><div class="c-name">まほ</div><div class="c-text">来れてよかったです！また来ます</div><div class="c-meta"><span class="c-date">22分前</span><span class="c-reply">返信する</span></div></div></div>
+          <div class="comment-item"><div class="c-av ua1"></div><div class="c-body"><div class="c-name">iti(イチ)</div><div class="c-text">オリ曲の世界観すごく好きです！</div><div class="c-meta"><span class="c-date">38分前</span><span class="c-reply">返信する</span></div></div></div>
         </div>
         <div class="cs-input-area">
-          <div class="cs-close-btn" onclick="closeAll()">
-            <span class="ico"><svg><use href="#ico-x"/></svg></span>
-            <span class="cs-close-label">閉じる</span>
-          </div>
+          <div class="cs-close-btn" onclick="closeSheet()"><span class="ico"><svg><use href="#ico-x"/></svg></span><span class="cs-close-label">閉じる</span></div>
           <textarea class="cs-input" placeholder="コメントする" rows="1"></textarea>
           <div class="cs-send"><span class="ico"><svg><use href="#ico-send"/></svg></span></div>
         </div>
@@ -462,52 +503,95 @@
 </div>
 
 <script>
-  var currentVariant = 0;
+  var currentVariant = 'A';
   var liked = false;
+  var inlineOpen = false;
 
-  var descs = [
-    '<b>現状：</b>アイコン真下に数字。いいねアイコンと数字（一覧）が隣接して区別しづらい。コメントとレイアウトルールが不統一',
-    '<b>案A ― Instagram型：</b>アイコン行はコメント・いいね同格（どちらも1アクション）。いいね一覧への導線は「❤ N人がいいね ›」としてテキスト行に分離。操作と参照を行レベルで分ける',
-    '<b>案B ― Facebook/LinkedIn型：</b>上段に「❤ N件のいいね」（タップ→一覧）。下段に「いいね・コメント」アクションボタン行。操作と参照を最も明確に2段分離する。変更範囲は最も広い'
-  ];
+  var descs = {
+    A: '<b>案A ― Stickyプレビュー：</b>シート上部に投稿者アバター＋テキスト2行を固定表示。スクロールしても消えない。投稿の余韻の中でファンを確認できる',
+    B: '<b>案B ― ハーフシート：</b>高さ固定（max(30vh, 240px)）のハーフボトムシート。後ろに投稿が透けて見える。シート内でスクロール可能。「すべて見る」でフルシートへ展開',
+    D: '<b>案D ― インライン展開：</b>「N人がいいね ›」をタップすると投稿カードの下にそのまま一覧が展開。シートを開かないので元の投稿が常に見えている'
+  };
 
   function setVariant(v) {
     currentVariant = v;
-    document.querySelectorAll('.v-btn').forEach(function(b,i){ b.className='v-btn'+(i===v?' active':''); });
-    document.getElementById('v-desc').innerHTML = descs[v];
-    [1,2,3].forEach(function(p){
-      document.getElementById('p'+p+'-a0').style.display = (v===0) ? 'flex' : 'none';
-      document.getElementById('p'+p+'-a1').style.display = (v===1) ? 'block' : 'none';
-      document.getElementById('p'+p+'-a2').style.display = (v===2) ? 'block' : 'none';
+    document.querySelectorAll('.v-btn').forEach(function(b, i) {
+      var keys = ['A','B','D'];
+      b.className = 'v-btn' + (keys[i] === v ? ' active' : '');
     });
-    closeAll();
-    liked = false;
-    updateUI();
+    document.getElementById('v-desc').innerHTML = descs[v];
+    closeSheet();
+    closeInline();
   }
 
-  function updateUI() {
-    // A0
-    var i0=document.getElementById('a0-ico-1'), c0=document.getElementById('a0-cnt-1');
-    if(i0) i0.style.color = liked ? '#FF596D' : '#fff';
-    if(c0) c0.textContent = liked ? '8' : '7';
-
-    // 案A
-    var ib=document.getElementById('ia-btn-1'), ii=document.getElementById('ia-ico-1'), ic=document.getElementById('ia-cnt-1');
-    if(ib) ib.style.color = liked ? '#FF596D' : 'var(--mp-lg)';
-    if(ic) ic.textContent = liked ? '8人がいいね' : '7人がいいね';
-
-    // 案B
-    var fb=document.getElementById('fb-btn-1'), fc=document.getElementById('fb-cnt-1');
-    if(fb) fb.className = 'fb-btn' + (liked ? ' liked' : '');
-    if(fc) fc.textContent = liked ? '8件のいいね' : '7件のいいね';
+  function openLike() {
+    if (currentVariant === 'D') {
+      inlineOpen = !inlineOpen;
+      document.getElementById('inline-likes-1').className = 'inline-likes' + (inlineOpen ? ' open' : '');
+      return;
+    }
+    if (currentVariant === 'B') {
+      document.getElementById('half-sheet').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+      return;
+    }
+    if (currentVariant === 'E') {
+      // トースト表示 + シート
+    }
+    // シートヘッダー切り替え
+    var ha = document.getElementById('header-a');
+    var hc = document.getElementById('header-c');
+    var title = document.getElementById('sheet-title');
+    if (currentVariant === 'A') {
+      ha.style.display = 'block';
+      hc.style.display = 'none';
+      title.textContent = 'いいね（7）';
+    } else if (currentVariant === 'C') {
+      ha.style.display = 'none';
+      hc.style.display = 'block';
+      title.textContent = 'ルマンドの投稿へのいいね（7）';
+    } else {
+      ha.style.display = 'none';
+      hc.style.display = 'block';
+      title.textContent = 'いいね（7）';
+    }
+    document.getElementById('like-sheet').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
   }
 
-  function toggleLike(n) { if(n!==1) return; liked=!liked; updateUI(); }
-  function openLike()    { document.getElementById('like-sheet').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
-  function openComment() { document.getElementById('comment-sheet').classList.add('open'); document.getElementById('overlay').classList.add('open'); }
-  function closeAll()    { document.getElementById('like-sheet').classList.remove('open'); document.getElementById('comment-sheet').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); }
+  function closeSheet() {
+    document.getElementById('like-sheet').classList.remove('open');
+    document.getElementById('comment-sheet').classList.remove('open');
+    document.getElementById('half-sheet').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+  function openFullSheet() {
+    document.getElementById('half-sheet').classList.remove('open');
+    document.getElementById('full-sheet').classList.add('open');
+  }
+  function closeFullSheet() {
+    document.getElementById('full-sheet').classList.remove('open');
+    document.getElementById('half-sheet').classList.add('open');
+  }
 
-  setVariant(0);
+  function closeInline() {
+    inlineOpen = false;
+    document.getElementById('inline-likes-1').className = 'inline-likes';
+  }
+
+
+  function openComment() {
+    document.getElementById('comment-sheet').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  }
+
+  function toggleLike(n) {
+    liked = !liked;
+    document.getElementById('like-btn-1').style.color = liked ? '#FF596D' : 'var(--mp-lg)';
+    document.getElementById('like-cnt-1').textContent = liked ? '8人がいいね' : '7人がいいね';
+  }
+
+  setVariant('A');
 </script>
 </body>
 </html>
